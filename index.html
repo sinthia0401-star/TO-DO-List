@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To-Do List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    /* soft animated gradient backdrop */
+    background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #4facfe);
+    background-size: 400% 400%;
+    animation: gradientShift 12s ease infinite;
+  }
+
+  @keyframes gradientShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 20px;
+    padding: 28px 26px 22px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+  }
+
+  h1 {
+    margin: 0 0 4px;
+    text-align: center;
+    font-size: 1.5rem;
+    color: #3d2b6b;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #9a94b3;
+    font-size: 0.85rem;
+    margin-bottom: 18px;
+  }
+
+  /* progress bar showing how much is done */
+  .progress-wrap {
+    background: #eee7fb;
+    border-radius: 10px;
+    height: 10px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #4facfe, #43e97b);
+    transition: width 0.35s ease;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  #taskInput {
+    flex: 1;
+    padding: 12px 14px;
+    border: 2px solid #eee7fb;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+  #taskInput:focus { border-color: #a78bfa; }
+
+  #addButton {
+    border: none;
+    border-radius: 12px;
+    padding: 0 20px;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: white;
+    cursor: pointer;
+    background: linear-gradient(135deg, #a78bfa, #ec4899);
+    box-shadow: 0 6px 14px rgba(167, 139, 250, 0.45);
+    transition: transform 0.15s ease;
+  }
+  #addButton:hover { transform: translateY(-2px); }
+  #addButton:active { transform: translateY(0); }
+
+  /* filter tabs: All / Active / Completed */
+  .filters {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .filter-btn {
+    border: none;
+    background: #f3effc;
+    color: #6b6285;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .filter-btn.active {
+    background: linear-gradient(135deg, #a78bfa, #ec4899);
+    color: white;
+  }
+
+  ul#taskList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+
+  li.task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #faf9ff;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    border-left: 5px solid var(--accent, #a78bfa);
+    animation: taskIn 0.25s ease;
+  }
+
+  @keyframes taskIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  li.task.removing {
+    animation: taskOut 0.25s ease forwards;
+  }
+  @keyframes taskOut {
+    to { opacity: 0; transform: translateX(30px); height: 0; margin: 0; padding: 0; }
+  }
+
+  /* custom circular checkbox with an animated tick mark */
+  .check {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--accent, #a78bfa);
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+  }
+  .check.checked {
+    background: var(--accent, #a78bfa);
+  }
+  .check svg {
+    width: 14px;
+    height: 14px;
+    stroke: white;
+    stroke-width: 3;
+    fill: none;
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+    transition: stroke-dashoffset 0.25s ease;
+  }
+  .check.checked svg { stroke-dashoffset: 0; }
+
+  .task-text {
+    flex: 1;
+    font-size: 0.95rem;
+    color: #3d2b6b;
+    cursor: pointer;
+    word-break: break-word;
+  }
+  li.task.done .task-text {
+    text-decoration: line-through;
+    color: #b9b3cf;
+  }
+
+  .deleteBtn {
+    border: none;
+    background: transparent;
+    color: #d1c9e8;
+    font-size: 1.1rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px;
+    transition: color 0.2s ease;
+  }
+  .deleteBtn:hover { color: #ef4444; }
+
+  .empty-note {
+    text-align: center;
+    color: #b9b3cf;
+    font-size: 0.9rem;
+    padding: 20px 0;
+  }
+
+  .footer-note {
+    text-align: center;
+    color: #b9b3cf;
+    font-size: 0.78rem;
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>✨ My To-Do List</h1>
+    <p class="subtitle" id="counterText">0 of 0 tasks done</p>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="input-row">
+      <input type="text" id="taskInput" placeholder="What do you need to do?">
+      <button id="addButton">Add</button>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="active">Active</button>
+      <button class="filter-btn" data-filter="completed">Completed</button>
+    </div>
+
+    <ul id="taskList"></ul>
+
+    <p class="footer-note">Saved automatically in your browser</p>
+  </div>
+
+  <!-- All the logic lives in todo-colorful.js -->
+  <script src="todo-colorful.js"></script>
+</body>
+</html>
